@@ -1,0 +1,29 @@
+Release: {{ .Release.Name }}
+Namespace: {{ .Release.Namespace }}
+Internal HTTP address: http://{{ include "service.fullname" . }}:{{ .Values.service.port }}
+
+Create all referenced Secrets in this namespace before starting the application.
+Install charts/infrastructure first and wait for postgres-init to complete.
+Database services run their
+existing Alembic startup migrations; this chart preserves the image entrypoint.
+Use one replica with Recreate until concurrent migrations are handled separately.
+{{ if .Values.ingress.enabled }}
+Ingress routes {{ .Values.ingress.path }} to the internal HTTP service.
+{{ if .Values.ingress.host }}
+Configured host: {{ .Values.ingress.host }}
+{{ else }}
+No host restriction: use the Ingress Controller's external address.
+{{ end }}
+{{ if .Values.ingress.className }}
+IngressClass: {{ .Values.ingress.className }}
+{{ else }}
+No IngressClass specified: the cluster must have a default IngressClass.
+{{ end }}
+The Ingress Controller is installed separately. TLS Secrets, if configured,
+must already exist in this namespace.
+Inspect the external address:
+  kubectl get ingress {{ include "service.fullname" . }} -n {{ .Release.Namespace }}
+{{ end }}
+
+Inspect the rollout:
+  kubectl rollout status deployment/{{ include "service.fullname" . }} -n {{ .Release.Namespace }}

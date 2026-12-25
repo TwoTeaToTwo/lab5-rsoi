@@ -1,0 +1,39 @@
+nameOverride: gateway
+fullnameOverride: gateway
+containerPort: 8080
+service:
+  port: 8080
+env:
+  OIDC_ISSUER: "https://dev-31gjpwp8t8uq10e7.us.auth0.com/"
+  OIDC_AUDIENCE: "https://flight-booking-api"
+  OIDC_JWKS_URI: "https://dev-31gjpwp8t8uq10e7.us.auth0.com/.well-known/jwks.json"
+  OIDC_CLIENT_ID: "Un4BvFmkjrqwWIwUStsWtVFLLk83DN4P"
+  GATEWAY_HOST: "0.0.0.0"
+  GATEWAY_PORT: "8080"
+  GATEWAY_FLIGHT_URL: "http://flight-service:8060"
+  GATEWAY_TICKET_URL: "http://ticket-service:8070"
+  GATEWAY_BONUS_URL: "http://bonus-service:8050"
+  GATEWAY_CIRCUIT_BREAKER_N: "3"
+  GATEWAY_CIRCUIT_BREAKER_RECOVERY_TIMEOUT: "5"
+  GATEWAY_RABBITMQ_HOST: "rabbitmq"
+  GATEWAY_RABBITMQ_PORT: "5672"
+  GATEWAY_REFUND_RETRY_INTERVAL: "10"
+secretEnv:
+  OIDC_CLIENT_SECRET:
+    name: gateway
+    key: oidc-client-secret
+  GATEWAY_RABBITMQ_USERNAME:
+    name: gateway
+    key: rabbitmq-username
+  GATEWAY_RABBITMQ_PASSWORD:
+    name: gateway
+    key: rabbitmq-password
+
+ingress:
+  enabled: true
+  # Set className to the installed controller's IngressClass at deployment time.
+  className: ""
+  # Set host when a domain is available; empty accepts any Host header.
+  host: ""
+  path: /
+  pathType: Prefix

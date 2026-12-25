@@ -1,0 +1,18 @@
+nameOverride: bonus-service
+fullnameOverride: bonus-service
+containerPort: 8050
+service:
+  port: 8050
+env:
+  OIDC_ISSUER: "https://dev-31gjpwp8t8uq10e7.us.auth0.com/"
+  OIDC_AUDIENCE: "https://flight-booking-api"
+  OIDC_JWKS_URI: "https://dev-31gjpwp8t8uq10e7.us.auth0.com/.well-known/jwks.json"
+  OIDC_CLIENT_ID: "Un4BvFmkjrqwWIwUStsWtVFLLk83DN4P"
+  BONUS_HOST: "0.0.0.0"
+  BONUS_PORT: "8050"
+# The image entrypoint builds the database URL and runs Alembic before HTTP startup.
+# Share this password with the infrastructure database initialization Job.
+secretEnv:
+  BONUS_DB_PASSWORD:
+    name: bonus-service
+    key: database-password

@@ -1,0 +1,18 @@
+nameOverride: flight-service
+fullnameOverride: flight-service
+containerPort: 8060
+service:
+  port: 8060
+env:
+  OIDC_ISSUER: "https://dev-31gjpwp8t8uq10e7.us.auth0.com/"
+  OIDC_AUDIENCE: "https://flight-booking-api"
+  OIDC_JWKS_URI: "https://dev-31gjpwp8t8uq10e7.us.auth0.com/.well-known/jwks.json"
+  OIDC_CLIENT_ID: "Un4BvFmkjrqwWIwUStsWtVFLLk83DN4P"
+  FLIGHT_HOST: "0.0.0.0"
+  FLIGHT_PORT: "8060"
+# The image entrypoint builds the database URL and runs Alembic before HTTP startup.
+# Share this password with the infrastructure database initialization Job.
+secretEnv:
+  FLIGHT_DB_PASSWORD:
+    name: flight-service
+    key: database-password

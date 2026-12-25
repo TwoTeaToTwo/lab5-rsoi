@@ -1,0 +1,104 @@
+{
+  "info": {
+    "name": "Lab5 — Auth0 token check",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "auth0Domain",
+      "value": "dev-31gjpwp8t8uq10e7.us.auth0.com"
+    },
+    {
+      "key": "clientId",
+      "value": "Un4BvFmkjrqwWIwUStsWtVFLLk83DN4P"
+    },
+    {
+      "key": "audience",
+      "value": "https://flight-booking-api"
+    }
+  ],
+  "item": [
+    {
+      "name": "Get Auth0 access token",
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/x-www-form-urlencoded"
+          }
+        ],
+        "url": "https://{{auth0Domain}}/oauth/token",
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "grant_type",
+              "value": "password",
+              "type": "text"
+            },
+            {
+              "key": "client_id",
+              "value": "{{clientId}}",
+              "type": "text"
+            },
+            {
+              "key": "client_secret",
+              "value": "{{clientSecret}}",
+              "type": "text"
+            },
+            {
+              "key": "username",
+              "value": "{{username}}",
+              "type": "text"
+            },
+            {
+              "key": "password",
+              "value": "{{password}}",
+              "type": "text"
+            },
+            {
+              "key": "audience",
+              "value": "{{audience}}",
+              "type": "text"
+            },
+            {
+              "key": "scope",
+              "value": "openid profile email",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code !== 200) {",
+              "    try {",
+              "        const error = pm.response.json();",
+              "        console.log(\"Auth0 error:\", error.error, error.error_description);",
+              "    } catch (_) {",
+              "        console.log(\"Auth0 returned HTTP\", pm.response.code);",
+              "    }",
+              "}",
+              "pm.test(\"Auth0 returned a JWT access token\", () => {",
+              "    pm.response.to.have.status(200);",
+              "    const result = pm.response.json();",
+              "    pm.expect(result.token_type.toLowerCase()).to.equal(\"bearer\");",
+              "    pm.expect(result.access_token).to.be.a(\"string\").and.not.empty;",
+              "    pm.expect(result.access_token.split(\".\").length).to.equal(3);",
+              "    pm.expect(result.expires_in).to.be.a(\"number\").and.above(0);",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
