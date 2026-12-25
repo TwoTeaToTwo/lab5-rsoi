@@ -135,16 +135,26 @@ jobs:
               raise SystemExit("Invalid DOCKER_IMAGE_PREFIX")
           if os.environ["PUBLISH"] == "true" and not all(os.environ.get(key) for key in ("DOCKERHUB_USERNAME", "DOCKERHUB_TOKEN")):
               raise SystemExit("Set DOCKERHUB_USERNAME and DOCKERHUB_TOKEN GitHub Secrets before enabling publication/deployment")
-          services = {name: {"image": f"{owner}/{prefix}-{name}:{os.environ['IMAGE_TAG']}"}
-                      for name in ("gateway", "bonus-service", "flight-service", "ticket-service")}
-          Path(os.environ["RUNNER_TEMP"], "compose-images.json").write_text(json.dumps({"services": services}))
+          services = {
+              name: {
+                  "image": f"{owner}/{prefix}-{name}:{os.environ['IMAGE_TAG']}",
+                  "build": {
+                      "context": str(Path.cwd()),
+                      "dockerfile": f"services/{name}/Dockerfile",
+                  },
+              }
+              for name in ("gateway", "bonus-service", "flight-service", "ticket-service")
+          }
+          # Build/push must not parse runtime environment variables or require application secrets.
+          config = {"name": "lab5-build", "services": services}
+          Path(os.environ["RUNNER_TEMP"], "compose-images.json").write_text(json.dumps(config))
           PY
 
       - uses: docker/setup-buildx-action@v3
 
       - name: Build four service images
         timeout-minutes: 15
-        run: docker compose -f docker-compose.yml -f "$RUNNER_TEMP/compose-images.json" build
+        run: docker compose -f "$RUNNER_TEMP/compose-images.json" build
 
       - name: Log in to Docker Hub
         if: steps.mode.outputs.publish == 'true'
@@ -156,7 +166,7 @@ jobs:
       - name: Publish images tagged with commit SHA
         if: steps.mode.outputs.publish == 'true'
         timeout-minutes: 10
-        run: docker compose -f docker-compose.yml -f "$RUNNER_TEMP/compose-images.json" push
+        run: docker compose -f "$RUNNER_TEMP/compose-images.json" push
 
       - name: Set up kubectl
         if: steps.mode.outputs.deploy == 'true'
