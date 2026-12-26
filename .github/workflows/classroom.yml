@@ -228,15 +228,23 @@ jobs:
         run: ./scripts/test-script.sh "$VARIANT"
 
       # Legacy Classroom action is optional; the direct Newman step above is required.
-      - name: Classroom autograding
-        id: autograder
+      - name: Prepare private Classroom test settings
+        if: steps.mode.outputs.deploy == 'true' && vars.CLASSROOM_AUTOGRADING_ENABLED == 'true' && github.event_name == 'push'
         env:
           AUTH0_CLIENT_SECRET: ${{ secrets.AUTH0_CLIENT_SECRET }}
           AUTH0_TEST_USERNAME: ${{ secrets.AUTH0_TEST_USERNAME }}
           AUTH0_TEST_PASSWORD: ${{ secrets.AUTH0_TEST_PASSWORD }}
+        run: python3 scripts/classroom-env.py prepare
+
+      - name: Classroom autograding
+        id: autograder
         if: steps.mode.outputs.deploy == 'true' && vars.CLASSROOM_AUTOGRADING_ENABLED == 'true' && github.event_name == 'push'
         uses: education/autograding@v1
         continue-on-error: true
+
+      - name: Remove private Classroom test settings
+        if: always() && steps.mode.outputs.deploy == 'true' && vars.CLASSROOM_AUTOGRADING_ENABLED == 'true' && github.event_name == 'push'
+        run: python3 scripts/classroom-env.py cleanup
 
       - name: Github auto grader mark
         if: steps.autograder.outcome == 'success' && env.GOOGLE_API_KEY != '' && github.event_name == 'push'
