@@ -223,4 +223,5 @@ def install_openapi(app: Any) -> None:
                     }
         return document
 
+
     app.openapi = schema
